@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vedant Hiremath link preview card</title>
+<style>
+  /* 1200 x 630 link preview card. Same look as the top of the site: black, a dot grid lit around the i-dot, Helvetica Bold. */
+  :root { --paper: #090C0D; --ink: #E8EEED; --mute: #8D979A; --rule: #232B2D; --signal: #A6ECF4; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--paper); }
+  body { position: relative; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  canvas { position: absolute; inset: 0; }
+  .hud { position: absolute; top: 44px; left: 72px; right: 72px; display: flex; justify-content: space-between; font-size: 22px; color: var(--mute); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+  .hud .rec { display: flex; align-items: center; gap: 12px; }
+  .hud .rec i { width: 14px; height: 14px; background: var(--signal); display: inline-block; }
+  .name { position: absolute; left: 72px; bottom: 132px; margin: 0; font-weight: 700; font-size: 200px; line-height: 0.86; letter-spacing: -0.035em; white-space: nowrap; }
+  .name .w { display: block; }
+  .idot { position: relative; display: inline-block; }
+  .tittle { position: absolute; left: 50%; background: var(--signal); }
+  .role { position: absolute; left: 72px; bottom: 64px; margin: 0; font-size: 38px; font-weight: 700; letter-spacing: -0.02em; }
+</style>
+</head>
+<body>
+<canvas id="field" width="1200" height="630"></canvas>
+<div class="hud"><span class="rec"><i></i>REC 00:00:07:12</span><span>hechemti.github.io</span></div>
+<h1 class="name" id="name"><span class="w">Vedant</span><span class="w">H<span class="idot">&#305;<span class="tittle" id="tittle"></span></span>remath</span></h1>
+<p class="role">creative director</p>
+<script>(() => {
+  const name = document.getElementById('name');
+  const idot = name.querySelector('.idot');
+  const tittle = document.getElementById('tittle');
+
+  /* place the square where Helvetica draws the dot on an i */
+  const cs = getComputedStyle(name);
+  const S = 400, em = 200, base = 300;
+  const mc = document.createElement('canvas'); mc.width = S; mc.height = S;
+  const c = mc.getContext('2d');
+  c.font = cs.fontWeight + ' ' + em + 'px ' + cs.fontFamily;
+  c.fillText('i', 100, base);
+  const d = c.getImageData(0, 0, S, S).data;
+  const inkRow = (y) => { for (let x = 0; x < S; x++) if (d[(y * S + x) * 4 + 3] > 128) return true; return false; };
+  let top = 0; while (top < base && !inkRow(top)) top++;
+  let gapY = top; while (gapY < base && inkRow(gapY)) gapY++;
+  let l = S, r = 0; const y0 = base - 10;
+  for (let x = 0; x < S; x++) if (d[(y0 * S + x) * 4 + 3] > 128) { if (x < l) l = x; if (x > r) r = x; }
+  const dotBottom = (base - gapY) / em, stem = (r - l + 1) / em;
+  const fs = parseFloat(cs.fontSize);
+  const probe = document.createElement('span');
+  probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+  idot.appendChild(probe);
+  const baseOff = (probe.getBoundingClientRect().top - idot.getBoundingClientRect().top) / fs;
+  probe.remove();
+  tittle.style.width = tittle.style.height = stem + 'em';
+  tittle.style.marginLeft = (-stem / 2) + 'em';
+  tittle.style.top = (baseOff - dotBottom - stem) + 'em';
+
+  /* the dot grid, lit around the i-dot with one ripple going out, as a still frame */
+  const t = tittle.getBoundingClientRect();
+  const px = t.left + t.width / 2, py = t.top + t.height / 2;
+  const f = document.getElementById('field').getContext('2d');
+  const gap = 26, W = 1200, H = 630, R = 230, ring = 360;
+  const ox = (W % gap) / 2 + gap / 2, oy = (H % gap) / 2 + gap / 2;
+  const hot = [];
+  f.fillStyle = '#232B2D';
+  for (let y = oy; y < H; y += gap) {
+    for (let x = ox; x < W; x += gap) {
+      const dist = Math.hypot(x - px, y - py);
+      let k = 1 - dist / R; k = k > 0 ? k * k : 0;
+      const band = Math.exp(-((dist - ring) ** 2) / 1600) * 0.55;
+      if (band > k) k = band;
+      if (k < 0.03) f.fillRect(x - 1, y - 1, 2, 2); else hot.push([x, y, k]);
+    }
+  }
+  f.fillStyle = '#A6ECF4';
+  for (const [x, y, k] of hot) { const s = 2 + k * 10; f.globalAlpha = 0.2 + 0.7 * k; f.fillRect(x - s / 2, y - s / 2, s, s); }
+  f.globalAlpha = 1;
+})();</script>
+</body>
+</html>

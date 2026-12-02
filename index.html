@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Vedant Hiremath</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Vedant Hiremath, creative director. Films, reels and event content. On Instagram at @vedanthmt and @hmttea.">
+<style>
+/* Layout: a camera monitor at night. The bar runs a live timecode; the hero is a sensor field that lights up where
+   you point and ripples out from the dot on the i; the two Instagram pages are two camera feeds.
+   Black and light blue, with the light blue kept for things that glow. */
+:root {
+  color-scheme: dark;
+  --paper: #090C0D;
+  --ink: #E8EEED;
+  --mute: #8D979A;
+  --rule: #232B2D;
+  --panel: #0F1415;
+  --tile: #172022;
+  --cyan: #A6ECF4;
+  --signal: #A6ECF4;
+  --on-cyan: #05090A;
+  --bar: rgba(9, 12, 13, 0.86);
+  --halo: rgba(9, 12, 13, 0.9);
+
+  --display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --text: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ui: "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  --s-1: 0.875rem;
+  --s0: 1rem;
+  --s1: 1.25rem;
+  --s2: 1.75rem;
+  --s3: clamp(2.25rem, 5vw, 4.25rem);
+  --s4: clamp(3rem, 7.6vw, 6.5rem);
+  --gap: clamp(16px, 2.2vw, 32px);
+  --max: 1560px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: var(--s0);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 30;
+  background: var(--paper);
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+.wrap {
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 900px) {
+  .wrap {
+    padding-left: max(40px, env(safe-area-inset-left, 0px));
+    padding-right: max(40px, env(safe-area-inset-right, 0px));
+  }
+}
+.label { font-family: var(--ui); font-size: var(--s-1); color: var(--mute); margin: 0; font-weight: 400; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- bar ---------- */
+.bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  background: var(--bar);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--rule);
+}
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: "brand rec nav";
+  align-items: center;
+  gap: 10px 16px;
+  padding-block: 14px;
+}
+.brand { grid-area: brand; font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.02em; text-decoration: none; justify-self: start; }
+.rec { grid-area: rec; display: flex; align-items: center; gap: 10px; font-family: var(--ui); font-size: var(--s-1); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.rec i, .live i { width: 9px; height: 9px; background: var(--signal); display: inline-block; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0.15; } }
+.top nav { grid-area: nav; justify-self: end; display: flex; gap: clamp(14px, 2.4vw, 28px); }
+.top nav a { font-size: 0.9375rem; text-decoration: none; white-space: nowrap; color: var(--mute); }
+.top nav a:hover { color: var(--ink); }
+
+/* ---------- hero: sensor field ---------- */
+.hero { position: relative; isolation: isolate; overflow: hidden; }
+.field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; }
+.hero-inner { position: relative; padding-block: clamp(48px, 8vw, 120px) clamp(56px, 8vw, 120px); }
+
+.name {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 19vw;
+  line-height: 0.8;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  /* The i-dot: a square as wide as the stem, where the font puts its own dot.
+     These are Helvetica Bold's values; the script re-measures whichever font actually loads. */
+  --tittle-size: 0.14em;
+  --tittle-top: 0.06em;
+}
+.name .fit { display: inline-block; }
+.idot { position: relative; display: inline-block; }
+.tittle {
+  position: absolute;
+  left: 50%;
+  top: var(--tittle-top);
+  width: var(--tittle-size);
+  height: var(--tittle-size);
+  margin-left: calc(var(--tittle-size) / -2);
+  background: var(--signal);
+  animation: drop 1s cubic-bezier(.2, .8, .2, 1) .35s both;
+}
+@keyframes drop {
+  0%   { transform: translateY(-1.5em); }
+  62%  { transform: translateY(0.04em); }
+  80%  { transform: translateY(-0.035em); }
+  100% { transform: none; }
+}
+.hero-meta {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+  margin-top: clamp(24px, 3.5vw, 48px);
+  align-items: baseline;
+}
+.role { grid-column: 1 / span 4; margin: 0; font-size: var(--s2); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; text-shadow: 0 0 14px var(--halo); }
+.lede { grid-column: 5 / span 5; margin: 0; font-size: var(--s1); line-height: 1.4; max-width: 34ch; text-wrap: pretty; text-shadow: 0 0 14px var(--halo), 0 0 4px var(--halo); }
+
+/* ---------- instagram ---------- */
+.ig { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); align-items: start; padding-block: clamp(40px, 7vw, 96px) clamp(64px, 10vw, 136px); }
+.ig-head { grid-column: 1 / span 3; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 88px); }
+.ig-head h2 { margin: 0 0 14px; font-family: var(--display); font-weight: 700; font-size: var(--s3); line-height: 0.95; letter-spacing: -0.035em; }
+.ig-head p { margin: 0; color: var(--mute); max-width: 22ch; }
+.cams { grid-column: 4 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); min-width: 0; }
+.cam {
+  display: grid;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  transition: border-color .2s ease;
+}
+.cam:hover, .cam:focus-visible { border-color: var(--signal); outline: none; }
+.cam-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--s-1);
+  color: var(--mute);
+}
+.live { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.cam-view { position: relative; aspect-ratio: 4 / 3; max-width: 100%; background: var(--paper); overflow: hidden; }
+.cam-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vf { position: absolute; width: 22px; height: 22px; border: 0 solid var(--ink); pointer-events: none; transition: top .25s ease, left .25s ease, right .25s ease, bottom .25s ease, border-color .25s ease; }
+.vf.tl { top: 16px; left: 16px; border-top-width: 2px; border-left-width: 2px; }
+.vf.tr { top: 16px; right: 16px; border-top-width: 2px; border-right-width: 2px; }
+.vf.bl { bottom: 16px; left: 16px; border-bottom-width: 2px; border-left-width: 2px; }
+.vf.br { bottom: 16px; right: 16px; border-bottom-width: 2px; border-right-width: 2px; }
+.cam:hover .vf, .cam:focus-visible .vf { border-color: var(--signal); }
+.cam:hover .vf.tl, .cam:focus-visible .vf.tl { top: 8px; left: 8px; }
+.cam:hover .vf.tr, .cam:focus-visible .vf.tr { top: 8px; right: 8px; }
+.cam:hover .vf.bl, .cam:focus-visible .vf.bl { bottom: 8px; left: 8px; }
+.cam:hover .vf.br, .cam:focus-visible .vf.br { bottom: 8px; right: 8px; }
+.cam-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px 16px; padding: 18px 16px 20px; }
+.handle { grid-column: 1 / -1; font-family: var(--display); font-weight: 700; font-size: clamp(2.25rem, 4.4vw, 4rem); line-height: 0.95; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+.cam-name { color: var(--mute); }
+.go { font-size: var(--s-1); padding: 5px 10px; border: 1px solid var(--rule); white-space: nowrap; transition: border-color .2s ease, color .2s ease; }
+.cam:hover .go, .cam:focus-visible .go { border-color: var(--signal); color: var(--signal); }
+
+/* ---------- what i make ---------- */
+.make { padding-block: clamp(64px, 10vw, 136px); }
+.make-title { margin: 0 0 20px; font-size: var(--s1); font-weight: 400; color: var(--mute); }
+.make-run {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(2.5rem, 6.4vw, 5.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+.make-run span { transition: color .2s ease; white-space: nowrap; }
+.make-run span:hover { color: var(--signal); }
+.make-run i { display: inline-block; width: 0.16em; height: 0.16em; margin: 0 0 0.12em 0.24em; background: var(--rule); vertical-align: middle; }
+.make-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px var(--gap); margin: clamp(40px, 6vw, 72px) 0 0; }
+.make-notes div { min-width: 0; }
+.make-notes dt { font-weight: 700; margin-bottom: 4px; }
+.make-notes dd { margin: 0; color: var(--mute); font-size: 0.9375rem; max-width: 34ch; }
+
+/* ---------- about ---------- */
+.about { padding-block: clamp(64px, 10vw, 136px); }
+.about-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+.about h2 { grid-column: 1 / span 4; margin: 0; font-family: var(--display); font-weight: 700; font-size: var(--s4); line-height: .92; letter-spacing: -0.035em; }
+.about-copy { grid-column: 6 / span 7; min-width: 0; }
+.about-copy > p { font-size: var(--s1); line-height: 1.45; margin: 0 0 40px; max-width: 40ch; text-wrap: pretty; }
+.lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+.lists ul { list-style: none; margin: 10px 0 0; padding: 0; }
+.lists li { padding: 9px 0; border-bottom: 1px solid var(--rule); }
+
+/* ---------- contact ---------- */
+.contact { padding-block: clamp(64px, 10vw, 136px) clamp(32px, 5vw, 56px); border-top: 1px solid var(--rule); }
+.contact h2 { margin: 0 0 clamp(28px, 4vw, 48px); font-family: var(--display); font-weight: 700; font-size: var(--s4); line-height: .92; letter-spacing: -0.035em; text-wrap: balance; }
+.contact h2 mark { display: inline-block; margin-top: .12em; background: var(--cyan); color: var(--on-cyan); padding: .02em .1em .08em; }
+.channels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin: 0; }
+.channels div { border-top: 1px solid var(--rule); padding-top: 12px; min-width: 0; }
+.channels dt { margin-bottom: 8px; }
+.channels dd { margin: 0; }
+.ig-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 700;
+  font-size: var(--s2);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  padding: 2px 6px 4px 0;
+  border-bottom: 2px solid var(--signal);
+  overflow-wrap: anywhere;
+  transition: background-color .18s ease, color .18s ease, padding .18s ease;
+}
+.ig-link:hover { background: var(--cyan); color: var(--on-cyan); padding-left: 6px; }
+.ig-link small { font-size: var(--s-1); font-weight: 400; color: var(--mute); }
+.ig-link:hover small { color: var(--on-cyan); }
+.foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: clamp(56px, 8vw, 104px); color: var(--mute); font-size: var(--s-1); }
+.foot a { text-decoration: none; }
+.foot a:hover { color: var(--ink); }
+
+/* ---------- narrow screens ---------- */
+@media (max-width: 1000px) {
+  .lede { grid-column: 5 / span 8; }
+  .ig-head { grid-column: 1 / -1; position: static; }
+  .cams { grid-column: 1 / -1; }
+}
+@media (max-width: 860px) {
+  .role, .lede { grid-column: 1 / -1; }
+  .cams { grid-template-columns: minmax(0, 1fr); }
+  .about h2, .about-copy { grid-column: 1 / -1; }
+  .make-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .top { grid-template-columns: 1fr auto; grid-template-areas: "brand rec" "nav nav"; }
+  .top nav { justify-self: start; gap: 16px; }
+  .name { white-space: normal; line-height: 0.86; }
+  .name .w { display: block; white-space: nowrap; }
+}
+@media (max-width: 560px) {
+  .lists, .channels, .make-notes { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .tittle, .rec i, .live i { animation: none; }
+  .vf, .cam, .go, .make-run span, .ig-link { transition: none; }
+}
+</style>
+
+<header class="bar">
+  <div class="wrap top">
+    <a class="brand" href="#top">Vedant Hiremath</a>
+    <span class="rec" aria-hidden="true"><i></i>REC <span data-tc>00:00:00:00</span></span>
+    <nav aria-label="Sections">
+      <a href="#instagram">instagram</a>
+      <a href="#make">what i make</a>
+      <a href="#about">about</a>
+      <a href="#contact">contact</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="top" aria-labelledby="name">
+  <canvas class="field" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <h1 class="name" id="name"><span class="sr">Vedant Hiremath</span><span class="fit" aria-hidden="true"><span class="w">Vedant</span> <span class="w">H<span class="idot">&#305;<span class="tittle"></span></span>remath</span></span></h1>
+    <div class="hero-meta">
+      <p class="role">creative director</p>
+      <p class="lede">i make films, reels and event content. idea, script, camera, edit.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= INSTAGRAM ======================= -->
+<section class="wrap ig" id="instagram" aria-labelledby="ig-title">
+  <div class="ig-head">
+    <h2 id="ig-title">on instagram</h2>
+    <p>@vedanthmt for work. @hmttea for everything else.</p>
+  </div>
+
+  <div class="cams">
+    <a class="cam" href="https://www.instagram.com/vedanthmt/" target="_blank" rel="noopener">
+      <div class="cam-bar"><span>cam a</span><span class="live"><i></i><span data-tc data-offset="3742">00:00:00:00</span></span></div>
+      <div class="cam-view">
+        <!-- Add photos: data-images="instagram/vedanthmt/01.jpg, instagram/vedanthmt/02.jpg, ..." -->
+        <canvas data-mode="a" aria-hidden="true"></canvas>
+        <span class="vf tl" aria-hidden="true"></span><span class="vf tr" aria-hidden="true"></span>
+        <span class="vf bl" aria-hidden="true"></span><span class="vf br" aria-hidden="true"></span>
+      </div>
+      <div class="cam-foot">
+        <span class="handle">@vedanthmt</span>
+        <span class="cam-name">Vedant Hmt</span>
+        <span class="go">open on instagram &#8599;</span>
+      </div>
+    </a>
+
+    <a class="cam" href="https://www.instagram.com/hmttea/" target="_blank" rel="noopener">
+      <div class="cam-bar"><span>cam b</span><span class="live"><i></i><span data-tc data-offset="1209">00:00:00:00</span></span></div>
+      <div class="cam-view">
+        <!-- Add photos: data-images="instagram/hmttea/01.jpg, instagram/hmttea/02.jpg, ..." -->
+        <canvas data-mode="b" aria-hidden="true"></canvas>
+        <span class="vf tl" aria-hidden="true"></span><span class="vf tr" aria-hidden="true"></span>
+        <span class="vf bl" aria-hidden="true"></span><span class="vf br" aria-hidden="true"></span>
+      </div>
+      <div class="cam-foot">
+        <span class="handle">@hmttea</span>
+        <span class="cam-name">hmt</span>
+        <span class="go">open on instagram &#8599;</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ======================= WHAT I MAKE ======================= -->
+<section class="wrap make" id="make" aria-labelledby="make-title">
+  <h2 class="make-title" id="make-title">what i make</h2>
+  <p class="make-run"><span>event films<i aria-hidden="true"></i></span> <span>reels<i aria-hidden="true"></i></span> <span>pre-event content<i aria-hidden="true"></i></span> <span>dj set capture<i aria-hidden="true"></i></span> <span>event coverage<i aria-hidden="true"></i></span> <span>brand integrations</span></p>
+  <dl class="make-notes">
+    <div><dt>event films</dt><dd>recaps of about a minute and a half, cut from multi-camera coverage.</dd></div>
+    <div><dt>reels</dt><dd>30 to 45 second cuts for before, during and after the day.</dd></div>
+    <div><dt>pre-event content</dt><dd>scripted reels, written, acted, lit, shot and edited by us.</dd></div>
+    <div><dt>dj set capture</dt><dd>pov and wide angles on gopro, iphone and meta glasses, plus the full set as one video.</dd></div>
+    <div><dt>event coverage</dt><dd>a three-person crew on three cameras, with stills from the day.</dd></div>
+    <div><dt>brand integrations</dt><dd>products written into the story of a reel, not stuck on at the end.</dd></div>
+  </dl>
+</section>
+
+<!-- ======================= ABOUT ======================= -->
+<section class="wrap about" id="about" aria-labelledby="about-title">
+  <div class="about-grid">
+    <h2 id="about-title">about</h2>
+    <div class="about-copy">
+      <p>i&rsquo;m vedant. i direct and shoot short films, reel series and live events. i&rsquo;m also studying electronics engineering, so some of my motion work ends up written as code.</p>
+      <div class="lists">
+        <div>
+          <p class="label">what i do</p>
+          <ul>
+            <li>creative direction</li>
+            <li>concepts and scripts</li>
+            <li>short-form series</li>
+            <li>motion and title design</li>
+            <li>event films and coverage</li>
+            <li>brand integrations</li>
+          </ul>
+        </div>
+        <div>
+          <p class="label">kit</p>
+          <ul>
+            <li>Sony A6700, Sony ZV-E10 II</li>
+            <li>iPhone 17 Pro on a gimbal</li>
+            <li>GoPro, Meta glasses</li>
+            <li>Remotion for motion in code</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= CONTACT ======================= -->
+<footer class="wrap contact" id="contact" aria-labelledby="contact-title">
+  <h2 id="contact-title">got a film, a series or an event? <mark>dm me.</mark></h2>
+  <dl class="channels">
+    <div><dt class="label">work</dt><dd><a class="ig-link" href="https://www.instagram.com/vedanthmt/" target="_blank" rel="noopener">@vedanthmt <small>&#8599;</small></a></dd></div>
+    <div><dt class="label">everything else</dt><dd><a class="ig-link" href="https://www.instagram.com/hmttea/" target="_blank" rel="noopener">@hmttea <small>&#8599;</small></a></dd></div>
+  </dl>
+  <div class="foot">
+    <span>&copy; 2026 Vedant Hiremath</span>
+    <a href="#top">back to top &uarr;</a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const ro = (el, fn) => { if ('ResizeObserver' in window) new ResizeObserver(fn).observe(el); else { window.addEventListener('resize', fn); fn(); } };
+  const watch = (el) => {
+    const s = { on: true };
+    if ('IntersectionObserver' in window) new IntersectionObserver((es) => { s.on = es[0].isIntersecting; }).observe(el);
+    return s;
+  };
+
+  /* ---------- the name runs the full width ---------- */
+  const name = document.getElementById('name');
+  const fit = name.querySelector('.fit');
+  const idot = name.querySelector('.idot');
+  let lastWidth = 0;
+  let glyph = null;
+
+  /* Measure where this font draws the dot on an i, and how wide the stem is (in em). */
+  function measureI() {
+    const cs = getComputedStyle(name);
+    const S = 400, em = 200, base = 300;
+    const cv = document.createElement('canvas');
+    cv.width = S; cv.height = S;
+    const c = cv.getContext('2d');
+    c.font = cs.fontWeight + ' ' + em + 'px ' + cs.fontFamily;
+    c.fillText('i', 100, base);
+    const d = c.getImageData(0, 0, S, S).data;
+    const inkRow = (y) => { for (let x = 0; x < S; x++) if (d[(y * S + x) * 4 + 3] > 128) return true; return false; };
+    let top = 0; while (top < base && !inkRow(top)) top++;
+    let gapY = top; while (gapY < base && inkRow(gapY)) gapY++;
+    let stemTop = gapY; while (stemTop < base && !inkRow(stemTop)) stemTop++;
+    if (top >= base || gapY >= base || stemTop >= base) return null;
+    const y = base - 10;
+    let l = S, r = 0;
+    for (let x = 0; x < S; x++) if (d[(y * S + x) * 4 + 3] > 128) { if (x < l) l = x; if (x > r) r = x; }
+    return { dotBottom: (base - gapY) / em, stem: (r - l + 1) / em };
+  }
+
+  /* Put the light-blue square exactly where that dot would be. */
+  function placeTittle() {
+    if (!glyph) glyph = measureI();
+    if (!glyph) return;
+    const probe = document.createElement('span');
+    probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    idot.appendChild(probe);
+    const fs = parseFloat(getComputedStyle(name).fontSize);
+    const baseOff = (probe.getBoundingClientRect().top - idot.getBoundingClientRect().top) / fs;
+    probe.remove();
+    name.style.setProperty('--tittle-size', glyph.stem.toFixed(4) + 'em');
+    name.style.setProperty('--tittle-top', (baseOff - glyph.dotBottom - glyph.stem).toFixed(4) + 'em');
+  }
+
+  function fitName() {
+    const avail = name.clientWidth;
+    if (!avail || avail === lastWidth) return;
+    lastWidth = avail;
+    name.style.fontSize = '100px';
+    const w = fit.getBoundingClientRect().width;
+    if (w > 0) name.style.fontSize = (Math.floor((100 * avail / w) * 10) / 10) + 'px';
+    placeTittle();
+  }
+  fitName();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastWidth = 0; glyph = null; fitName(); });
+  ro(name, fitName);
+
+  /* ---------- timecode, 25 fps, counting from when you arrived ---------- */
+  const tcEls = [...document.querySelectorAll('[data-tc]')];
+  const t0 = performance.now();
+  const pad = (n) => String(n).padStart(2, '0');
+  const tc = (ms) => {
+    const f = Math.floor(ms / 40);
+    return pad(Math.floor(f / 90000)) + ':' + pad(Math.floor(f / 1500) % 60) + ':' + pad(Math.floor(f / 25) % 60) + ':' + pad(f % 25);
+  };
+  let lastF = -1;
+  function tickTC(t) {
+    const f = Math.floor((t - t0) / 40);
+    if (f === lastF) return;
+    lastF = f;
+    for (const el of tcEls) el.textContent = tc(t - t0 + (Number(el.dataset.offset) || 0) * 1000);
+  }
+
+  /* ---------- hero: a field of squares that lights up where you point ---------- */
+  function makeField() {
+    const host = document.querySelector('.hero');
+    const cv = host.querySelector('.field');
+    const ctx = cv.getContext('2d');
+    const tittle = document.querySelector('.tittle');
+    const vis = watch(host);
+    const dim = css('--rule'), lit = css('--signal');
+    let W = 0, H = 0, gap = 26;
+    const p = { x: 0, y: 0, tx: 0, ty: 0, last: -1e9 };
+    const ripples = [];
+    const local = (e) => { const r = host.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    const dotCenter = () => {
+      const a = tittle.getBoundingClientRect(), r = host.getBoundingClientRect();
+      return { x: a.left - r.left + a.width / 2, y: a.top - r.top + a.height / 2 };
+    };
+    const ping = (x, y) => { ripples.push({ x, y, t0: performance.now() }); if (ripples.length > 6) ripples.shift(); };
+
+    host.addEventListener('pointermove', (e) => { const q = local(e); p.tx = q.x; p.ty = q.y; p.last = performance.now(); });
+    host.addEventListener('pointerdown', (e) => { const q = local(e); ping(q.x, q.y); });
+
+    function draw(t) {
+      if (!W) return;
+      if (t - p.last > 2500) {
+        p.tx = W * (0.5 + 0.38 * Math.sin(t * 0.00021));
+        p.ty = H * (0.5 + 0.34 * Math.sin(t * 0.00033 + 1.3));
+      }
+      p.x += (p.tx - p.x) * 0.09;
+      p.y += (p.ty - p.y) * 0.09;
+      ctx.clearRect(0, 0, W, H);
+      const R = Math.max(140, Math.min(W, H) * 0.34);
+      const live = ripples.filter((r) => t - r.t0 < 2600);
+      const ox = (W % gap) / 2 + gap / 2, oy = (H % gap) / 2 + gap / 2;
+      const hot = [];
+      ctx.fillStyle = dim;
+      for (let y = oy; y < H; y += gap) {
+        for (let x = ox; x < W; x += gap) {
+          const dx = x - p.x, dy = y - p.y;
+          let k = 1 - Math.sqrt(dx * dx + dy * dy) / R;
+          k = k > 0 ? k * k : 0;
+          for (const r of live) {
+            const age = t - r.t0, rad = age * 0.55;
+            const ddx = x - r.x, ddy = y - r.y;
+            const d = Math.sqrt(ddx * ddx + ddy * ddy) - rad;
+            const band = Math.exp(-(d * d) / 1600) * (1 - age / 2600);
+            if (band > k) k = band;
+          }
+          if (k < 0.03) ctx.fillRect(x - 1, y - 1, 2, 2);
+          else hot.push(x, y, k);
+        }
+      }
+      ctx.fillStyle = lit;
+      for (let i = 0; i < hot.length; i += 3) {
+        const k = hot[i + 2], s = 2 + k * 9;
+        ctx.globalAlpha = 0.2 + 0.7 * k;
+        ctx.fillRect(hot[i] - s / 2, hot[i + 1] - s / 2, s, s);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    ro(host, () => {
+      const r = host.getBoundingClientRect();
+      const d = Math.min(2, window.devicePixelRatio || 1);
+      W = r.width; H = r.height; gap = W < 600 ? 20 : 26;
+      cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+      if (p.last < 0) { const c = dotCenter(); p.x = p.tx = c.x; p.y = p.ty = c.y; }
+      if (reduce) { const c = dotCenter(); p.x = p.tx = c.x; p.y = p.ty = c.y; p.last = Infinity; draw(performance.now()); }
+    });
+
+    /* the i-dot sends out a ping once it lands, then every few seconds */
+    let nextPing = performance.now() + 1400;
+    return (t) => {
+      if (!vis.on) return;
+      if (t > nextPing) { const c = dotCenter(); ping(c.x, c.y); nextPing = t + 6000; }
+      draw(t);
+    };
+  }
+
+  /* ---------- camera feeds: an Instagram grid scrolling past ---------- */
+  function makeFeed(cv) {
+    const mode = cv.dataset.mode;
+    const cam = cv.closest('.cam');
+    const ctx = cv.getContext('2d');
+    const vis = watch(cv);
+    const tile = css('--tile'), lit = css('--signal'), ink = css('--on-cyan'), paper = css('--paper');
+    const dir = mode === 'b' ? -1 : 1, speed = mode === 'b' ? 0.014 : 0.02, seed = mode === 'b' ? 91.7 : 12.3;
+    let W = 0, H = 0, off = 0, hover = false;
+    ['pointerenter', 'focus'].forEach((e) => cam.addEventListener(e, () => { hover = true; }));
+    ['pointerleave', 'blur'].forEach((e) => cam.addEventListener(e, () => { hover = false; }));
+    const hash = (n) => { const x = Math.sin(n * 127.1 + seed) * 43758.5453; return x - Math.floor(x); };
+
+    /* Photos for this feed: list them in the canvas's data-images attribute, comma-separated.
+       With no photos listed, the feed shows abstract light-blue tiles instead. */
+    const photos = (cv.dataset.images || '').split(',').map((s) => s.trim()).filter(Boolean).map((src) => {
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = src;
+      return im;
+    });
+    const ok = (im) => im && im.complete && im.naturalWidth > 0;
+    const photoFor = (id) => photos.length ? photos[((id % photos.length) + photos.length) % photos.length] : null;
+    const cover = (c, im, x, y, w, h) => {
+      const s = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+      const sw = w / s, sh = h / s;
+      c.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
+    };
+    /* a tiny buffer: drawing a photo into it and scaling it back up gives a cheap soft blur */
+    const soft = document.createElement('canvas');
+    soft.width = 32; soft.height = 24;
+    const sctx = soft.getContext('2d');
+
+    function draw(t) {
+      if (!W) return;
+      ctx.clearRect(0, 0, W, H);
+      /* a phone-width, three-column feed centred in the frame */
+      const cols = 3, gw = Math.min(W * 0.9, H * 0.62), g = Math.max(2, Math.round(gw * 0.012));
+      const x0 = (W - gw) / 2;
+      const tw = (gw - g * (cols - 1)) / cols, th = tw * 4 / 3, rowH = th + g;
+      const o = ((off % rowH) + rowH) % rowH, first = Math.floor(off / rowH);
+
+      /* behind the feed: a soft, dimmed blow-up of whichever post is passing the centre */
+      const mid = photoFor(Math.floor((off + H / 2) / rowH) * cols + 1);
+      if (ok(mid)) {
+        sctx.clearRect(0, 0, soft.width, soft.height);
+        cover(sctx, mid, 0, 0, soft.width, soft.height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.globalAlpha = 0.55;
+        ctx.drawImage(soft, 0, 0, W, H);
+        ctx.globalAlpha = 0.6;
+        ctx.fillStyle = paper;
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.fillStyle = tile;
+      ctx.globalAlpha = 0.35;
+      ctx.fillRect(x0 - g * 3, 0, 1, H);
+      ctx.fillRect(x0 + gw + g * 3, 0, 1, H);
+      ctx.globalAlpha = 1;
+      for (let r = -1; r * rowH - o < H; r++) {
+        const row = first + r, y = r * rowH - o;
+        for (let c = 0; c < cols; c++) {
+          const id = row * cols + c, h = hash(id), x = x0 + c * (tw + g);
+          const im = photoFor(id);
+          ctx.fillStyle = tile;
+          ctx.fillRect(x, y, tw, th);
+          if (ok(im)) {
+            /* a real post, with a brief light-blue flash now and then as if it just went up */
+            cover(ctx, im, x, y, tw, th);
+            const ph = (t * 0.0004 + h * 9) % 6;
+            const a = Math.max(0, 1 - Math.abs(ph - 1) * 2) * 0.45;
+            if (a > 0.01) { ctx.globalAlpha = a; ctx.fillStyle = lit; ctx.fillRect(x, y, tw, th); ctx.globalAlpha = 1; }
+            continue;
+          }
+          let a = 0;
+          if (h > 0.8) a = 1;
+          else if (h > 0.35) { const ph = (t * 0.0005 + h * 7) % 3; a = Math.max(0, 1 - Math.abs(ph - 1)) * 0.8; }
+          if (a > 0.01) { ctx.globalAlpha = a; ctx.fillStyle = lit; ctx.fillRect(x, y, tw, th); ctx.globalAlpha = 1; }
+          if (h > 0.8) { const s = Math.max(5, tw * 0.12); ctx.fillStyle = ink; ctx.fillRect(x + s * 0.8, y + th - s * 1.8, s, s); }
+        }
+      }
+    }
+    photos.forEach((im) => im.addEventListener('load', () => draw(reduce ? 2400 : performance.now())));
+    ro(cv, () => {
+      const r = cv.getBoundingClientRect();
+      const d = Math.min(2, window.devicePixelRatio || 1);
+      W = r.width; H = r.height;
+      cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+      draw(reduce ? 2400 : performance.now());
+    });
+    return (t, dt) => {
+      if (!vis.on) return;
+      off += dir * dt * speed * (hover ? 4 : 1);
+      draw(t);
+    };
+  }
+
+  /* ---------- run ---------- */
+  const field = makeField();
+  const feeds = [...document.querySelectorAll('.cam-view canvas')].map(makeFeed);
+  if (reduce) {
+    tickTC(performance.now());
+    setInterval(() => tickTC(performance.now()), 1000);
+    return;
+  }
+  const tasks = [tickTC, field, ...feeds];
+  let lastT = performance.now();
+  function loop(t) {
+    const dt = Math.min(64, t - lastT);
+    lastT = t;
+    if (!document.hidden) for (const f of tasks) f(t, dt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>

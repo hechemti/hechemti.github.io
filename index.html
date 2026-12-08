@@ -45,6 +45,7 @@
   --on-cyan: #05090A;
   --bar: rgba(9, 12, 13, 0.86);
   --halo: rgba(9, 12, 13, 0.9);
+  --night: #000000;
 
   --display: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --text: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -151,7 +152,6 @@ a { color: inherit; }
   height: var(--tittle-size);
   margin-left: calc(var(--tittle-size) / -2);
   background: var(--signal);
-  animation: drop 1s cubic-bezier(.2, .8, .2, 1) .35s both;
 }
 @keyframes drop {
   0%   { transform: translateY(-1.5em); }
@@ -300,12 +300,28 @@ a { color: inherit; }
 @media (max-width: 560px) {
   .lists, .channels, .make-notes { grid-template-columns: minmax(0, 1fr); }
 }
+/* ---------- lights: the page opens dark until the i-dot lands ---------- */
+.lights {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--night);
+  pointer-events: none;
+  animation: lights-failsafe .6s ease 3s forwards; /* if the script never runs, switch on anyway */
+}
+@keyframes lights-failsafe { to { opacity: 0; visibility: hidden; } }
+.lights.on { animation: none; opacity: 0; visibility: hidden; transition: opacity .8s cubic-bezier(.2, .7, .2, 1), visibility 0s .8s; }
+.intro-dot { position: fixed; z-index: 101; background: var(--signal); pointer-events: none; will-change: transform; }
+
 @media (prefers-reduced-motion: reduce) {
+  .lights, .intro-dot { display: none; }
   html { scroll-behavior: auto; }
   .tittle, .rec i, .live i { animation: none; }
   .vf, .cam, .go, .make-run span, .ig-link { transition: none; }
 }
 </style>
+
+<div class="lights" aria-hidden="true"></div>
 
 <header class="bar">
   <div class="wrap top">
@@ -503,6 +519,43 @@ a { color: inherit; }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastWidth = 0; glyph = null; fitName(); });
   ro(name, fitName);
 
+  /* ---------- lights: black until the i-dot drops onto the i, then everything switches on ---------- */
+  const lights = document.querySelector('.lights');
+  const lightsOn = () => {
+    if (!lights || lights.classList.contains('on')) return;
+    lights.classList.add('on');
+    document.dispatchEvent(new CustomEvent('lightson'));
+  };
+  (function intro() {
+    if (!lights) return;
+    const t = name.querySelector('.tittle');
+    const r = t.getBoundingClientRect();
+    if (reduce || !r.width || r.bottom < 0 || r.top > window.innerHeight || !Element.prototype.animate) {
+      lights.remove();
+      return;
+    }
+    const dot = document.createElement('div');
+    dot.className = 'intro-dot';
+    Object.assign(dot.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    document.body.appendChild(dot);
+    const fall = r.top + r.height + 24;
+    /* the fall, then a small bounce; the lights switch on the instant the dot first touches the i */
+    const drop = dot.animate([
+      { transform: 'translateY(' + (-fall) + 'px)' },
+      { transform: 'translateY(0)' },
+    ], { duration: 660, delay: 450, easing: 'cubic-bezier(.55, 0, 1, .45)', fill: 'both' });
+    const done = () => { lightsOn(); dot.remove(); };
+    drop.finished.then(() => {
+      lightsOn();
+      const bounce = dot.animate([
+        { transform: 'translateY(0)', easing: 'cubic-bezier(.2, .8, .3, 1)' },
+        { transform: 'translateY(' + (-r.height * 0.4) + 'px)', offset: 0.5, easing: 'cubic-bezier(.5, 0, .8, .4)' },
+        { transform: 'translateY(0)' },
+      ], { duration: 440, fill: 'both' });
+      bounce.finished.then(() => dot.remove(), () => dot.remove());
+    }, done);
+  })();
+
   /* ---------- timecode, 25 fps, counting from when you arrived ---------- */
   const tcEls = [...document.querySelectorAll('[data-tc]')];
   const t0 = performance.now();
@@ -590,7 +643,12 @@ a { color: inherit; }
     });
 
     /* the i-dot sends out a ping once it lands, then every few seconds */
-    let nextPing = performance.now() + 1400;
+    let nextPing = document.querySelector('.lights') ? Infinity : performance.now() + 1400;
+    document.addEventListener('lightson', () => {
+      const c = dotCenter();
+      ping(c.x, c.y);
+      nextPing = performance.now() + 6000;
+    });
     return (t) => {
       if (!vis.on) return;
       if (t > nextPing) { const c = dotCenter(); ping(c.x, c.y); nextPing = t + 6000; }

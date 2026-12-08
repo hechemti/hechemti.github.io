@@ -314,13 +314,9 @@ a { color: inherit; }
 .cc-title { display: flex; flex-direction: column; align-items: center; font-size: 15px; font-weight: 700; line-height: 1.35; animation: cc-title 520ms cubic-bezier(.22, 1, .36, 1); }
 .cc-subtitle { font-weight: 400; color: var(--mute); }
 .cc-count { font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
-.player { padding: 0; border: 0; background: transparent; color: var(--ink); max-width: min(94vw, 1100px); max-height: 94vh; overflow: visible; }
-.player::backdrop { background: rgba(0, 0, 0, 0.9); }
-.player video { display: block; max-width: min(94vw, 1100px); max-height: 80vh; background: #000; }
-.player-close { display: block; margin: 0 0 10px auto; padding: 8px 0; border: 0; background: none; color: var(--mute); font: inherit; cursor: pointer; }
-.player-close:hover { color: var(--ink); }
-.player-title { margin: 10px 0 0; font-weight: 700; }
-.player-title span { font-weight: 400; color: var(--mute); margin-left: 10px; }
+.cc-link { pointer-events: auto; font-size: 14px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--signal); padding-bottom: 1px; }
+.cc-link:hover { color: var(--signal); }
+.cc-link[hidden] { display: none; }
 @keyframes cc-title { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* ---------- lights: the page opens dark until the i-dot lands ---------- */
@@ -391,11 +387,10 @@ a { color: inherit; }
 <section class="work" id="work" aria-labelledby="work-title" hidden>
   <div class="wrap work-head">
     <h2 id="work-title">work</h2>
-    <p>drag to spin. click the front frame to play it.</p>
+    <p>drag to spin. click the front frame to watch it on instagram.</p>
   </div>
   <div class="cc" tabindex="0" role="region" aria-roledescription="carousel" aria-label="My work"></div>
 </section>
-<dialog class="player" id="player" aria-label="Video player"><button class="player-close" type="button" aria-label="Close">close &times;</button><video playsinline controls preload="none"></video><p class="player-title"></p></dialog>
 
 <!-- ======================= ABOUT ======================= -->
 <section class="wrap about" id="about" aria-labelledby="about-title">
@@ -1061,7 +1056,7 @@ void main() { outColor = shade(gl_FragCoord.xy); }`;
      Ported to plain JS from the CircularCarousel component by React Bits (reactbits.dev), used under its licence.
      Cylinder layout, cards rise in, drift slowly, drag or swipe to spin, click a card to bring it to the front.
      The cards come from work.json, which make-work.py builds from the work/ folders. */
-  function makeCarousel(root, items, onPlay) {
+  function makeCarousel(root, items) {
     const TILES = 8, OVERLAP = 2.5, DRAG_THRESHOLD = 5, SPRING = 118, SETTLE_SPEED = 9, CAPTION_SPACE = 76, TO_RAD = Math.PI / 180;
     const RISE = 1400;
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -1134,7 +1129,8 @@ void main() { outColor = shade(gl_FragCoord.xy); }`;
     const caption = document.createElement('div'); caption.className = 'cc-caption'; caption.setAttribute('aria-hidden', 'true');
     const capTitle = document.createElement('span'); capTitle.className = 'cc-title';
     const capCount = document.createElement('span'); capCount.className = 'cc-count';
-    caption.append(capTitle, capCount); root.appendChild(caption);
+    const capLink = document.createElement('a'); capLink.className = 'cc-link'; capLink.target = '_blank'; capLink.rel = 'noopener'; capLink.textContent = 'watch on instagram \u2197'; capLink.hidden = true;
+    caption.append(capTitle, capCount, capLink); root.appendChild(caption);
     const live = document.createElement('div'); live.className = 'sr'; live.setAttribute('aria-live', 'polite'); root.appendChild(live);
 
     const state = { angle: 0, velocity: 0, target: null, dir: -1, press: null, drag: false, hover: false, pointer: { inside: false, x: 0, y: 0 },
@@ -1175,7 +1171,8 @@ void main() { outColor = shade(gl_FragCoord.xy); }`;
       capTitle.appendChild(t);
       if (item.subtitle) { const sub = document.createElement('span'); sub.className = 'cc-subtitle'; sub.textContent = item.subtitle; capTitle.appendChild(sub); }
       capTitle.style.animation = 'none'; void capTitle.offsetWidth; capTitle.style.animation = '';
-      capCount.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(count).padStart(2, '0') + (item.video ? ' · click to play' : '');
+      capCount.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(count).padStart(2, '0');
+      if (item.link) { capLink.href = item.link; capLink.hidden = false; } else { capLink.hidden = true; capLink.removeAttribute('href'); }
       live.textContent = (item.title || 'Still') + ', ' + (index + 1) + ' of ' + count;
     }
 
@@ -1318,10 +1315,11 @@ void main() { outColor = shade(gl_FragCoord.xy); }`;
     root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { state.hover = false; state.pointer.inside = false; } wake(); });
     root.addEventListener('click', (e) => {
       if (state.suppressClick) { state.suppressClick = false; return; }
+      if (e.target.closest && e.target.closest('.cc-link')) return;
       const card = e.target.closest && e.target.closest('.cc-card');
       if (!card) return;
       const i = Number(card.dataset.index);
-      if (i === active && items[i].video && onPlay) onPlay(items[i]);
+      if (i === active && items[i].link) capLink.click();
       else focusIndex(i);
     });
     root.addEventListener('keydown', (e) => {
@@ -1329,7 +1327,7 @@ void main() { outColor = shade(gl_FragCoord.xy); }`;
       else if (e.key === 'ArrowLeft') stepBy(-1);
       else if (e.key === 'Home') focusIndex(0);
       else if (e.key === 'End') focusIndex(count - 1);
-      else if ((e.key === 'Enter' || e.key === ' ') && items[active] && items[active].video && onPlay) onPlay(items[active]);
+      else if ((e.key === 'Enter' || e.key === ' ') && items[active] && items[active].link) capLink.click();
       else return;
       e.preventDefault();
     });
@@ -1372,22 +1370,7 @@ void main() { outColor = shade(gl_FragCoord.xy); }`;
     fetch('work.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).then((items) => {
       if (!Array.isArray(items) || items.length < 3) return;
       section.hidden = false;
-      const player = document.getElementById('player');
-      const video = player.querySelector('video');
-      const title = player.querySelector('.player-title');
-      const play = (item) => {
-        if (!player.showModal) { window.open(item.video, '_blank'); return; }
-        video.src = item.video;
-        video.poster = item.src;
-        title.textContent = item.title || '';
-        if (item.subtitle) { const sub = document.createElement('span'); sub.textContent = item.subtitle; title.appendChild(sub); }
-        player.showModal();
-        video.play().catch(() => {});
-      };
-      player.querySelector('.player-close').addEventListener('click', () => player.close());
-      player.addEventListener('click', (e) => { if (e.target === player) player.close(); });
-      player.addEventListener('close', () => { video.pause(); video.removeAttribute('src'); video.load(); });
-      makeCarousel(root, items.filter((i) => i && typeof i.src === 'string'), play);
+      makeCarousel(root, items.filter((i) => i && typeof i.src === 'string'));
     }).catch(() => {});
   })();
 

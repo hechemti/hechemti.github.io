@@ -2,14 +2,14 @@
 """Build the work carousel's cards: work.json plus web copies in assets/.
 
 Two sources, videos first:
-  1. work/videos.txt lists videos in /Users/hmt/work/Videos (file | title | subtitle). Each gets a
-     web copy (longest side 960 px, H.264, sound kept) in assets/video/ and a poster frame for its card.
+  1. work/videos.txt lists videos in /Users/hmt/work/Videos (file | title | subtitle). Each gets a cover
+     frame in assets/video/ and a link to its reel on Instagram (from the code in the file name).
   2. Stills in work/<project>/ (JPG/PNG/WebP/HEIC, not in a raw/ subfolder) get a 900 px copy in
      assets/work/<project>/, captioned with the project name, client and date from its notes.txt.
 
 Run it after changing either:   python3 make-work.py
 Then:                           ./build.sh   (and commit + push to update the live site)
-Web copies that already exist are reused, so only new videos are encoded.
+Cover frames that already exist are reused.
 """
 import json
 import re
@@ -52,19 +52,13 @@ def videos():
             print("missing, skipped:", name)
             continue
         key = re.sub(r"^instabulkdownloader\.com_\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d_", "", src.stem).replace("grabfy-", "")
-        mp4, jpg = OUT_VIDEO / f"{key}.mp4", OUT_VIDEO / f"{key}.jpg"
-        keep.update({mp4.name, jpg.name})
-        if not mp4.exists():
-            print("encoding", name)
-            run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", str(src),
-                 "-vf", "scale='if(gt(iw,ih),min(960,iw),-2)':'if(gt(iw,ih),-2,min(960,ih))'",
-                 "-c:v", "libx264", "-preset", "medium", "-crf", "27", "-pix_fmt", "yuv420p",
-                 "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(mp4)])
+        jpg = OUT_VIDEO / f"{key}.jpg"
+        keep.add(jpg.name)
         if not jpg.exists():
             t = round(duration(src) * 0.3, 2)
             run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-ss", str(t), "-i", str(src),
                  "-frames:v", "1", "-vf", "scale='if(gt(iw,ih),-2,720)':'if(gt(iw,ih),720,-2)'", "-q:v", "4", str(jpg)])
-        items.append({"src": jpg.relative_to(ROOT).as_posix(), "video": mp4.relative_to(ROOT).as_posix(),
+        items.append({"src": jpg.relative_to(ROOT).as_posix(), "link": f"https://www.instagram.com/reel/{key}/",
                       "title": title.replace("(?)", "").strip(), "subtitle": subtitle})
     for old in OUT_VIDEO.iterdir():
         if old.name not in keep:

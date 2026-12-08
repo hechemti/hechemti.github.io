@@ -126,8 +126,8 @@ a { color: inherit; }
 }
 .top {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  grid-template-areas: "brand rec nav";
+  grid-template-columns: 1fr auto 1fr auto;
+  grid-template-areas: "brand rec nav look";
   align-items: center;
   gap: 10px 16px;
   padding-block: 14px;
@@ -141,18 +141,20 @@ a { color: inherit; }
 .top nav a:hover { color: var(--ink); }
 .top nav { align-items: center; }
 .look {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: -8px 0;
-  padding: 8px 0;
+  grid-area: look;
+  justify-self: end;
+  margin: -6px 0;
+  padding: 7px 12px;
   border: 0;
-  background: none;
   color: var(--mute);
   font: inherit;
   font-size: 0.9375rem;
+  font-weight: 400;
   cursor: pointer;
 }
+.look .sb-label { display: inline-flex; align-items: center; gap: 8px; }
+.look.sb { padding: 7px 12px; color: var(--mute); font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; box-shadow: inset 0 0 0 1px var(--rule); }
+.look.sb:hover { color: var(--ink); }
 .look:hover { color: var(--ink); }
 .look-track { position: relative; width: 34px; height: 18px; border: 1px solid var(--rule); background: var(--panel); transition: border-color .3s ease; }
 .look-knob { position: absolute; top: 3px; left: 3px; width: 10px; height: 10px; background: var(--signal); transition: transform .35s cubic-bezier(.3, .7, .2, 1.2), background-color .45s ease; }
@@ -204,7 +206,6 @@ a { color: inherit; }
 .role { grid-column: 1 / span 4; margin: 0; font-size: var(--s2); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; text-shadow: 0 0 14px var(--halo); }
 .lede { grid-column: 5 / span 5; margin: 0; font-size: var(--s1); line-height: 1.4; max-width: 34ch; text-wrap: pretty; text-shadow: 0 0 14px var(--halo), 0 0 4px var(--halo); }
 
-.cta { grid-column: 10 / span 3; justify-self: end; align-self: center; }
 .sb {
   position: relative;
   isolation: isolate;
@@ -339,18 +340,20 @@ a { color: inherit; }
 /* ---------- narrow screens ---------- */
 @media (max-width: 1000px) {
   .lede { grid-column: 5 / span 8; }
-  .cta { grid-column: 5 / span 8; justify-self: start; }
   .ig-head { grid-column: 1 / -1; position: static; }
   .cams { grid-column: 1 / -1; }
 }
 @media (max-width: 860px) {
-  .role, .lede, .cta { grid-column: 1 / -1; }
+  .role, .lede { grid-column: 1 / -1; }
   .cams { grid-template-columns: minmax(0, 1fr); }
   .about h2, .about-copy { grid-column: 1 / -1; }
   .make-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
-  .top { grid-template-columns: 1fr auto; grid-template-areas: "brand rec" "nav nav"; }
+  .top { grid-template-columns: 1fr auto auto; grid-template-areas: "brand rec look" "nav nav nav"; }
+  .look.sb { padding: 6px 8px; }
+  .brand { white-space: nowrap; }
+  .rec-word { display: none; }
   .top nav { justify-self: start; gap: 12px; flex-wrap: wrap; }
   .look-label { display: none; }
   .name { white-space: normal; line-height: 0.86; }
@@ -413,14 +416,14 @@ a { color: inherit; }
 <header class="bar">
   <div class="wrap top">
     <a class="brand" href="#top">Vedant Hiremath</a>
-    <span class="rec" aria-hidden="true"><i></i>REC <span data-tc>00:00:00:00</span></span>
+    <span class="rec" aria-hidden="true"><i></i><span class="rec-word">REC</span> <span data-tc>00:00:00:00</span></span>
     <nav aria-label="Sections">
       <a href="#instagram">instagram</a>
       <a href="#make">what i make</a>
       <a href="#about">about</a>
       <a href="#contact">contact</a>
-      <button class="look" id="look" type="button" aria-pressed="false" title="Switch between blue and chrome"><span class="look-track" aria-hidden="true"><span class="look-knob"></span></span><span class="look-label">chrome</span></button>
     </nav>
+    <button class="look sb" id="look" type="button" aria-pressed="false" title="Switch between blue and chrome"><canvas class="sb-light" aria-hidden="true"></canvas><span class="sb-label"><span class="look-track" aria-hidden="true"><span class="look-knob"></span></span><span class="look-label">chrome</span></span></button>
   </div>
 </header>
 
@@ -431,7 +434,6 @@ a { color: inherit; }
     <div class="hero-meta">
       <p class="role">creative director</p>
       <p class="lede">i make films, reels and event content. idea, script, camera, edit.</p>
-      <div class="cta"><a class="sb" href="https://www.instagram.com/vedanthmt/" target="_blank" rel="noopener"><canvas class="sb-light" aria-hidden="true"></canvas><span class="sb-label">dm me on instagram &#8599;</span></a></div>
     </div>
   </div>
 </section>
@@ -1743,7 +1745,7 @@ void main() { outColor = shade(gl_FragCoord.xy); }`;
 
     const S = {
       radius: 0, lineColor: css('--signal'), baseColor: css('--rule'), intensity: 1, idleIntensity: 0.35,
-      shineSize: 10, shineFade: 34, thickness: 1.2, glow: 1, speed: 0.35, followMouse: true, proximity: 250,
+      shineSize: 10, shineFade: 34, thickness: 1.2, glow: 1, speed: 0.35, followMouse: true, proximity: 140,
       autoAnimate: false, disabled: false,
     };
     const canvas = button.querySelector('canvas');
@@ -1936,7 +1938,7 @@ void main() { outColor = shade(gl_FragCoord.xy); }`;
   lookBtn.addEventListener('click', () => setLook(document.documentElement.dataset.look === 'chrome' ? 'blue' : 'chrome'));
 
   /* ---------- run ---------- */
-  makeSpecular(document.querySelector('.sb'));
+  makeSpecular(document.getElementById('look'));
   makeHoloMosaic(document.querySelector('.holo'));
   const field = makeField();
   const feeds = [...document.querySelectorAll('.cam-view canvas')].map(makeFeed);

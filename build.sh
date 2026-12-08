@@ -12,6 +12,7 @@ DESC="creative director. films, reels and event content. idea, script, camera, e
   printf '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
   printf '<title>%s</title>\n' "$TITLE"
   printf '<meta name="description" content="%s">\n' "$DESC"
+  printf '<meta name="claude:search" content="%s">\n' "A dark one-page portfolio for a creative director. A big name sits over a grid of dots that lights up under the cursor and ripples on click; two camera-style panels link to Instagram pages; then a list of services, an about section, and a contact heading over a wall of shimmering holographic tiles that flip in a wave when clicked. Black and light blue, set in Helvetica."
   printf '<meta name="theme-color" content="#090C0D">\n'
   printf '<link rel="canonical" href="%s">\n' "$SITE"
   printf '<link rel="icon" href="favicon.ico" sizes="any">\n'

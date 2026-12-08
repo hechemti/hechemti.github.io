@@ -309,6 +309,32 @@ a { color: inherit; }
 @media (max-width: 560px) {
   .lists, .channels, .make-notes { grid-template-columns: minmax(0, 1fr); }
 }
+/* ---------- work: 3D carousel of stills (hidden until there are stills) ---------- */
+.work { padding-block: clamp(40px, 7vw, 96px) 0; }
+.work-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.work-head h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: var(--s3); line-height: 0.95; letter-spacing: -0.035em; }
+.work-head p { margin: 0; color: var(--mute); }
+.cc { position: relative; height: clamp(320px, 48vh, 470px); overflow: hidden; outline: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: grab; }
+.cc[data-dragging] { cursor: grabbing; }
+.cc:focus-visible { box-shadow: inset 0 0 0 2px var(--signal); }
+.cc-view { position: absolute; inset: 0; }
+.cc-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .45s ease; }
+.cc[data-ready] .cc-stage { opacity: 1; }
+.cc-camera, .cc-ring, .cc-card { width: 0; height: 0; transform-style: preserve-3d; }
+.cc-camera { position: relative; }
+.cc-ring, .cc-card { position: absolute; left: 0; top: 0; }
+.cc-tile { position: absolute; outline: 1px solid transparent; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cc-frame { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; }
+.cc-photo { position: absolute; display: block; max-width: none; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.cc-shade, .cc-inner { position: absolute; inset: 0; pointer-events: none; }
+.cc-shade { background: var(--paper); opacity: var(--cc-depth, 0); }
+.cc-inner { background: #000; opacity: 0.4; }
+.cc-caption { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 16px; text-align: center; pointer-events: none; }
+.cc-title { display: flex; flex-direction: column; align-items: center; font-size: 15px; font-weight: 700; line-height: 1.35; animation: cc-title 520ms cubic-bezier(.22, 1, .36, 1); }
+.cc-subtitle { font-weight: 400; color: var(--mute); }
+.cc-count { font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
+@keyframes cc-title { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
 /* ---------- lights: the page opens dark until the i-dot lands ---------- */
 .lights {
   position: fixed;
@@ -326,7 +352,8 @@ a { color: inherit; }
   .lights, .intro-dot { display: none; }
   html { scroll-behavior: auto; }
   .tittle, .rec i, .live i { animation: none; }
-  .vf, .cam, .go, .make-run span, .ig-link, body, .look-knob, .look-track { transition: none; }
+  .vf, .cam, .go, .make-run span, .ig-link, body, .look-knob, .look-track, .cc-stage { transition: none; }
+  .cc-title { animation: none; }
 }
 </style>
 
@@ -356,6 +383,15 @@ a { color: inherit; }
       <p class="lede">i make films, reels and event content. idea, script, camera, edit.</p>
     </div>
   </div>
+</section>
+
+<!-- ======================= WORK ======================= -->
+<section class="work" id="work" aria-labelledby="work-title" hidden>
+  <div class="wrap work-head">
+    <h2 id="work-title">work</h2>
+    <p>drag to spin. click a frame to bring it forward.</p>
+  </div>
+  <div class="cc" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Stills from my work"></div>
 </section>
 
 <!-- ======================= INSTAGRAM ======================= -->
@@ -1172,6 +1208,321 @@ void main() { outColor = shade(gl_FragCoord.xy); }`;
       }
     }).observe(container);
   }
+
+  /* ---------- work: a 3D carousel of stills ----------
+     Ported to plain JS from the CircularCarousel component by React Bits (reactbits.dev), used under its licence.
+     Cylinder layout, cards rise in, drift slowly, drag or swipe to spin, click a card to bring it to the front.
+     The cards come from work.json, which make-work.py builds from the work/ folders. */
+  function makeCarousel(root, items) {
+    const TILES = 8, OVERLAP = 2.5, DRAG_THRESHOLD = 5, SPRING = 118, SETTLE_SPEED = 9, CAPTION_SPACE = 76, TO_RAD = Math.PI / 180;
+    const RISE = 1400;
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
+    const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
+    const rotX = (p, deg) => { const r = deg * TO_RAD, c = Math.cos(r), s = Math.sin(r); return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c]; };
+    const rotY = (p, deg) => { const r = deg * TO_RAD, c = Math.cos(r), s = Math.sin(r); return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c]; };
+
+    const S = {
+      cardW: 230, cardH: 230, gap: 25, tilt: -5, perspective: 2500, curve: 1, speed: 14, momentum: 0.6,
+      parallax: reduce ? 0 : 0.3, stretch: reduce ? 0 : 0.5, depthFade: 0.55, snap: true,
+    };
+    const count = items.length;
+    const step = 360 / count;
+    const along = S.cardW;
+    const n = Math.max(count, 3);
+    const pitch = along + S.gap;
+    const chord = pitch / (2 * Math.sin(Math.PI / n));
+    const arc = (n * pitch) / (2 * Math.PI);
+    const radius = Math.max(chord + (arc - chord) * S.curve, along * 0.6);
+
+    /* each card is cut into vertical strips bent onto the cylinder */
+    const bend = radius / S.curve;
+    const tiles = Array.from({ length: TILES }, (_, i) => {
+      const length = along / TILES;
+      const start = i * length - (i > 0 ? OVERLAP / 2 : 0);
+      const end = (i + 1) * length + (i < TILES - 1 ? OVERLAP / 2 : 0);
+      const center = (start + end) / 2 - along / 2;
+      const alpha = center / bend;
+      const shift = bend * Math.sin(alpha), depth = -bend * (1 - Math.cos(alpha)), turn = (alpha * 180) / Math.PI;
+      return { i, start, end, size: end - start, move: 'translate3d(' + shift + 'px,0px,' + depth + 'px) rotateY(' + turn + 'deg)' };
+    });
+
+    /* DOM */
+    const view = document.createElement('div'); view.className = 'cc-view';
+    const stage = document.createElement('div'); stage.className = 'cc-stage';
+    const camera = document.createElement('div'); camera.className = 'cc-camera';
+    const ring = document.createElement('div'); ring.className = 'cc-ring';
+    stage.appendChild(camera); camera.appendChild(ring); view.appendChild(stage); root.appendChild(view);
+    const cards = items.map((item, index) => {
+      const card = document.createElement('div');
+      card.className = 'cc-card';
+      card.dataset.index = index;
+      card.setAttribute('role', 'group');
+      card.setAttribute('aria-roledescription', 'slide');
+      card.setAttribute('aria-label', (item.title || 'Still') + ', ' + (index + 1) + ' of ' + count);
+      for (const back of [false, true]) {
+        for (const t of tiles) {
+          const strip = back ? TILES - 1 - t.i : t.i;
+          const offset = back ? along - t.end : t.start;
+          const tile = document.createElement('div');
+          tile.className = 'cc-tile';
+          tile.setAttribute('aria-hidden', 'true');
+          Object.assign(tile.style, { left: (-t.size / 2) + 'px', top: (-S.cardH / 2) + 'px', width: t.size + 'px', height: S.cardH + 'px', transform: t.move + (back ? ' rotateY(180deg)' : '') });
+          const frame = document.createElement('div'); frame.className = 'cc-frame'; frame.style.height = S.cardH + 'px';
+          const img = document.createElement('img');
+          img.className = 'cc-photo'; img.alt = ''; img.draggable = false; img.decoding = 'async'; img.src = item.src;
+          Object.assign(img.style, { left: (-offset) + 'px', top: '0px', width: S.cardW + 'px', height: S.cardH + 'px' });
+          frame.appendChild(img);
+          if (back) { const inner = document.createElement('div'); inner.className = 'cc-inner'; frame.appendChild(inner); }
+          const shade = document.createElement('div'); shade.className = 'cc-shade'; frame.appendChild(shade);
+          tile.appendChild(frame);
+          card.appendChild(tile);
+          void strip;
+        }
+      }
+      ring.appendChild(card);
+      return card;
+    });
+    const caption = document.createElement('div'); caption.className = 'cc-caption'; caption.setAttribute('aria-hidden', 'true');
+    const capTitle = document.createElement('span'); capTitle.className = 'cc-title';
+    const capCount = document.createElement('span'); capCount.className = 'cc-count';
+    caption.append(capTitle, capCount); root.appendChild(caption);
+    const live = document.createElement('div'); live.className = 'sr'; live.setAttribute('aria-live', 'polite'); root.appendChild(live);
+
+    const state = { angle: 0, velocity: 0, target: null, dir: -1, press: null, drag: false, hover: false, pointer: { inside: false, x: 0, y: 0 },
+      yaw: 0, pitch: 0, intro: null, introDone: false, holdUntil: 0, suppressClick: false, wheelTimer: 0, fit: 1, shift: 0, drop: 0, last: 0, ready: false };
+    let raf = 0, visible = false, active = -1;
+    const nearest = (a) => Math.round(a / step) * step;
+
+    function measure() {
+      const rect = root.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const width = rect.width * 0.94, height = (rect.height - CAPTION_SPACE) * 0.92, P = S.perspective;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      const corners = [[-S.cardW / 2, -S.cardH / 2], [S.cardW / 2, -S.cardH / 2], [-S.cardW / 2, S.cardH / 2], [S.cardW / 2, S.cardH / 2]];
+      for (let a = -180; a <= 180; a += 7.5) {
+        for (const [cx, cy] of corners) {
+          let p = rotX(rotY([cx, cy, radius], a), S.tilt);
+          p = [p[0], p[1], p[2] - radius];
+          if (p[2] >= P * 0.95) continue;
+          const k = P / (P - p[2]);
+          minX = Math.min(minX, p[0] * k); maxX = Math.max(maxX, p[0] * k);
+          minY = Math.min(minY, p[1] * k); maxY = Math.max(maxY, p[1] * k);
+        }
+      }
+      const fit = Math.min(1, width / Math.max(maxX - minX, 1), height / Math.max(maxY - minY, 1));
+      state.fit = fit;
+      state.shift = -((minY + maxY) / 2) * fit - CAPTION_SPACE / 2;
+      state.drop = (rect.height / fit) * 0.55 + S.cardH;
+      stage.style.perspective = P + 'px';
+      stage.style.transform = 'translate3d(0,' + state.shift + 'px,0) scale(' + fit + ')';
+    }
+
+    function setActive(index) {
+      if (index === active) return;
+      active = index;
+      const item = items[index];
+      capTitle.innerHTML = '';
+      const t = document.createElement('span'); t.textContent = item.title || '';
+      capTitle.appendChild(t);
+      if (item.subtitle) { const sub = document.createElement('span'); sub.className = 'cc-subtitle'; sub.textContent = item.subtitle; capTitle.appendChild(sub); }
+      capTitle.style.animation = 'none'; void capTitle.offsetWidth; capTitle.style.animation = '';
+      capCount.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(count).padStart(2, '0');
+      live.textContent = (item.title || 'Still') + ', ' + (index + 1) + ' of ' + count;
+    }
+
+    function introLift(elapsed, landing) {
+      if (!state.intro) return 0;
+      const reach = Math.abs(wrap(landing + state.angle));
+      const p = easeOutQuint(clamp((elapsed - (reach / 180) * 480) / 900, 0, 1));
+      return (1 - p) * state.drop;
+    }
+
+    function advance(dt, now) {
+      if (!state.introDone && state.ready) {
+        if (!state.intro) { if (reduce) state.introDone = true; else state.intro = { start: now }; }
+        if (state.intro && now - state.intro.start >= RISE) { state.intro = null; state.introDone = true; }
+      }
+      const paused = state.hover || state.drag || now < state.holdUntil;
+      const cruise = !reduce && !paused && !state.intro ? S.speed * state.dir : 0;
+      let busy = Boolean(state.intro) || state.drag;
+      if (state.drag || state.intro) {
+        if (!state.drag) state.velocity = 0;
+      } else if (state.target !== null) {
+        let remaining = dt;
+        const damping = 2 * Math.sqrt(SPRING);
+        while (remaining > 0) {
+          const h = Math.min(remaining, 1 / 240);
+          state.velocity += (SPRING * (state.target - state.angle) - damping * state.velocity) * h;
+          state.angle += state.velocity * h;
+          remaining -= h;
+        }
+        if (Math.abs(state.target - state.angle) < 0.004 && Math.abs(state.velocity) < 0.03) { state.angle = state.target; state.velocity = 0; state.target = null; }
+        busy = true;
+      } else {
+        const tau = 0.18 + S.momentum * 1.5;
+        state.velocity += (cruise - state.velocity) * (1 - Math.exp(-dt / tau));
+        state.angle += state.velocity * dt;
+        if (cruise === 0 && S.snap && Math.abs(state.velocity) < SETTLE_SPEED) state.target = nearest(state.angle);
+        busy = busy || cruise !== 0 || Math.abs(state.velocity) > 0.01 || state.target !== null;
+      }
+      if (now < state.holdUntil) busy = true;
+      const ease = 1 - Math.exp(-dt / 0.35);
+      const aimYaw = state.pointer.inside ? state.pointer.x * S.parallax * 9 : 0;
+      const aimPitch = state.pointer.inside ? -state.pointer.y * S.parallax * 6 : 0;
+      state.yaw += (aimYaw - state.yaw) * ease;
+      state.pitch += (aimPitch - state.pitch) * ease;
+      if (Math.abs(aimYaw - state.yaw) > 0.01 || Math.abs(aimPitch - state.pitch) > 0.01) busy = true;
+      return busy;
+    }
+
+    function render(now) {
+      const elapsed = state.intro ? now - state.intro.start : 0;
+      const swell = 1 + S.stretch * 0.12 * Math.min(1, Math.abs(state.velocity) / 420);
+      const R = radius * swell;
+      camera.style.transform = 'translate3d(0,0,' + (-R) + 'px) rotateX(' + (S.tilt + state.pitch) + 'deg) rotateY(' + state.yaw + 'deg)';
+      ring.style.transform = 'rotateY(' + state.angle + 'deg)';
+      for (let i = 0; i < count; i++) {
+        const base = i * step;
+        const lift = introLift(elapsed, base);
+        cards[i].style.transform = 'rotateY(' + base + 'deg) translateZ(' + R + 'px)' + (lift ? ' translateY(' + lift + 'px)' : '');
+        const facing = Math.cos(wrap(base + state.angle) * TO_RAD);
+        cards[i].style.setProperty('--cc-depth', (S.depthFade * Math.pow((1 - facing) / 2, 1.25)).toFixed(3));
+      }
+      setActive(((Math.round(-state.angle / step) % count) + count) % count || 0);
+    }
+
+    function frame(now) {
+      raf = 0;
+      const dt = state.last ? Math.min((now - state.last) / 1000, 0.05) : 1 / 60;
+      state.last = now;
+      const busy = advance(dt, now);
+      render(now);
+      if (busy && visible && !document.hidden) raf = requestAnimationFrame(frame);
+      else state.last = 0;
+    }
+    const wake = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); };
+
+    const focusIndex = (index) => {
+      let target = -index * step;
+      target += 360 * Math.round((state.angle - target) / 360);
+      state.target = target;
+      state.holdUntil = performance.now() + 2800;
+      wake();
+    };
+    const stepBy = (delta) => {
+      const base = state.target ?? Math.round(state.angle / step) * step;
+      state.target = base - delta * step;
+      state.holdUntil = performance.now() + 2800;
+      wake();
+    };
+
+    root.addEventListener('pointerdown', (e) => {
+      state.suppressClick = false;
+      if (e.button !== 0) return;
+      state.press = { id: e.pointerId, x: e.clientX, y: e.clientY, angle: state.angle, moved: false, origin: 0, samples: [{ time: performance.now(), angle: state.angle }] };
+    });
+    root.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse') {
+        const r = root.getBoundingClientRect();
+        state.pointer.inside = true;
+        state.pointer.x = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+        state.pointer.y = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+      }
+      const press = state.press;
+      if (!press || press.id !== e.pointerId) { wake(); return; }
+      const delta = e.clientX - press.x, cross = e.clientY - press.y;
+      if (!press.moved) {
+        if (Math.abs(delta) < DRAG_THRESHOLD) return;
+        if (Math.abs(cross) > Math.abs(delta) * 1.2 && e.pointerType !== 'mouse') { state.press = null; return; }
+        press.moved = true; press.origin = delta;
+        state.drag = true; state.target = null; state.velocity = 0;
+        root.dataset.dragging = '';
+        try { root.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      const perPixel = 180 / (Math.PI * radius * state.fit);
+      state.angle = press.angle + (delta - press.origin) * perPixel;
+      const now = performance.now();
+      press.samples.push({ time: now, angle: state.angle });
+      while (press.samples.length > 2 && now - press.samples[0].time > 110) press.samples.shift();
+      wake();
+    });
+    const release = (e) => {
+      const press = state.press;
+      if (!press || press.id !== e.pointerId) return;
+      state.press = null;
+      if (!press.moved) return;
+      state.drag = false;
+      delete root.dataset.dragging;
+      state.suppressClick = true;
+      const first = press.samples[0], last = press.samples[press.samples.length - 1];
+      const span = (last.time - first.time) / 1000;
+      const velocity = span > 0.008 ? clamp((last.angle - first.angle) / span, -1400, 1400) : 0;
+      state.velocity = velocity;
+      if (Math.abs(velocity) > 60) state.dir = Math.sign(velocity);
+      const coasting = !reduce && !(state.hover && e.pointerType === 'mouse');
+      if (S.snap && !coasting) state.target = Math.round((state.angle + velocity * (0.18 + S.momentum * 1.5) * 0.55) / step) * step;
+      wake();
+    };
+    root.addEventListener('pointerup', release);
+    root.addEventListener('pointercancel', release);
+    root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { state.hover = true; wake(); } });
+    root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { state.hover = false; state.pointer.inside = false; } wake(); });
+    root.addEventListener('click', (e) => {
+      if (state.suppressClick) { state.suppressClick = false; return; }
+      const card = e.target.closest && e.target.closest('.cc-card');
+      if (card) focusIndex(Number(card.dataset.index));
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') stepBy(1);
+      else if (e.key === 'ArrowLeft') stepBy(-1);
+      else if (e.key === 'Home') focusIndex(0);
+      else if (e.key === 'End') focusIndex(count - 1);
+      else return;
+      e.preventDefault();
+    });
+    root.addEventListener('wheel', (e) => {
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0;
+      if (!delta) return;
+      e.preventDefault();
+      const perPixel = 180 / (Math.PI * radius * state.fit);
+      state.target = null;
+      state.angle -= delta * perPixel;
+      state.velocity = -delta * perPixel * 30;
+      state.holdUntil = performance.now() + 1600;
+      clearTimeout(state.wheelTimer);
+      state.wheelTimer = setTimeout(() => { state.target = nearest(state.angle + state.velocity * 0.12); wake(); }, 140);
+      wake();
+    }, { passive: false });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; state.last = 0; } else wake(); });
+    ro(root, () => { measure(); wake(); });
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) wake(); else { cancelAnimationFrame(raf); raf = 0; state.last = 0; }
+    }).observe(root);
+
+    /* wait for the first stills (or 2.4 s), then let the cards rise in */
+    const load = (src) => new Promise((res) => { const im = new Image(); im.onload = () => (im.decode ? im.decode().then(res, res) : res()); im.onerror = res; im.src = src; });
+    Promise.race([Promise.all(items.slice(0, 16).map((i) => load(i.src))), new Promise((r) => setTimeout(r, 2400))]).then(() => {
+      state.ready = true;
+      root.dataset.ready = '';
+      wake();
+    });
+    measure();
+    render(performance.now());
+  }
+
+  /* The work section stays hidden until work.json lists at least three stills. */
+  (function startWork() {
+    const section = document.getElementById('work');
+    const root = section && section.querySelector('.cc');
+    if (!root) return;
+    fetch('work.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).then((items) => {
+      if (!Array.isArray(items) || items.length < 3) return;
+      section.hidden = false;
+      makeCarousel(root, items.filter((i) => i && typeof i.src === 'string'));
+    }).catch(() => {});
+  })();
 
   /* ---------- look switch: blue (default) or chrome, remembered per visitor ---------- */
   const lookBtn = document.getElementById('look');

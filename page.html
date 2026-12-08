@@ -34,6 +34,21 @@
   --max: 1560px;
 }
 
+/* The second look, behind the switch in the bar: chrome. Silver on black, the tiles become a mirror ball. */
+:root[data-look="chrome"] {
+  --paper: #08090A;
+  --ink: #F2F4F6;
+  --mute: #8E9399;
+  --rule: #24272B;
+  --panel: #0F1113;
+  --tile: #1B1E22;
+  --cyan: #DCE2E8;
+  --signal: #DCE2E8;
+  --on-cyan: #08090A;
+  --bar: rgba(8, 9, 10, 0.86);
+  --halo: rgba(8, 9, 10, 0.9);
+}
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 body {
@@ -44,6 +59,7 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  transition: background-color .45s ease, color .45s ease;
 }
 body::before {
   content: "";
@@ -96,6 +112,25 @@ a { color: inherit; }
 .top nav { grid-area: nav; justify-self: end; display: flex; gap: clamp(14px, 2.4vw, 28px); }
 .top nav a { font-size: 0.9375rem; text-decoration: none; white-space: nowrap; color: var(--mute); }
 .top nav a:hover { color: var(--ink); }
+.top nav { align-items: center; }
+.look {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: -8px 0;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.look:hover { color: var(--ink); }
+.look-track { position: relative; width: 34px; height: 18px; border: 1px solid var(--rule); background: var(--panel); transition: border-color .3s ease; }
+.look-knob { position: absolute; top: 3px; left: 3px; width: 10px; height: 10px; background: var(--signal); transition: transform .35s cubic-bezier(.3, .7, .2, 1.2), background-color .45s ease; }
+.look[aria-pressed="true"] .look-knob { transform: translateX(16px); }
+.look[aria-pressed="true"] .look-track { border-color: var(--signal); }
 
 /* ---------- hero: sensor field ---------- */
 .hero { position: relative; isolation: isolate; overflow: hidden; }
@@ -266,7 +301,8 @@ a { color: inherit; }
 }
 @media (max-width: 700px) {
   .top { grid-template-columns: 1fr auto; grid-template-areas: "brand rec" "nav nav"; }
-  .top nav { justify-self: start; gap: 16px; }
+  .top nav { justify-self: start; gap: 12px; flex-wrap: wrap; }
+  .look-label { display: none; }
   .name { white-space: normal; line-height: 0.86; }
   .name .w { display: block; white-space: nowrap; }
 }
@@ -290,10 +326,11 @@ a { color: inherit; }
   .lights, .intro-dot { display: none; }
   html { scroll-behavior: auto; }
   .tittle, .rec i, .live i { animation: none; }
-  .vf, .cam, .go, .make-run span, .ig-link { transition: none; }
+  .vf, .cam, .go, .make-run span, .ig-link, body, .look-knob, .look-track { transition: none; }
 }
 </style>
 
+<script>try { if (localStorage.getItem('look') === 'chrome') document.documentElement.dataset.look = 'chrome'; } catch (e) {}</script>
 <div class="lights" aria-hidden="true"></div>
 
 <header class="bar">
@@ -305,6 +342,7 @@ a { color: inherit; }
       <a href="#make">what i make</a>
       <a href="#about">about</a>
       <a href="#contact">contact</a>
+      <button class="look" id="look" type="button" aria-pressed="false" title="Switch between blue and chrome"><span class="look-track" aria-hidden="true"><span class="look-knob"></span></span><span class="look-label">chrome</span></button>
     </nav>
   </div>
 </header>
@@ -552,7 +590,8 @@ a { color: inherit; }
     const ctx = cv.getContext('2d');
     const tittle = document.querySelector('.tittle');
     const vis = watch(host);
-    const dim = css('--rule'), lit = css('--signal');
+    let dim = css('--rule'), lit = css('--signal');
+    document.addEventListener('lookchange', () => { dim = css('--rule'); lit = css('--signal'); if (reduce) draw(performance.now()); });
     let W = 0, H = 0, gap = 26;
     const p = { x: 0, y: 0, tx: 0, ty: 0, last: -1e9 };
     const ripples = [];
@@ -635,7 +674,8 @@ a { color: inherit; }
     const cam = cv.closest('.cam');
     const ctx = cv.getContext('2d');
     const vis = watch(cv);
-    const tile = css('--tile'), lit = css('--signal'), ink = css('--on-cyan'), paper = css('--paper');
+    let tile = css('--tile'), lit = css('--signal'), ink = css('--on-cyan'), paper = css('--paper');
+    document.addEventListener('lookchange', () => { tile = css('--tile'); lit = css('--signal'); ink = css('--on-cyan'); paper = css('--paper'); draw(performance.now()); });
     const dir = mode === 'b' ? -1 : 1, speed = mode === 'b' ? 0.014 : 0.02, seed = mode === 'b' ? 91.7 : 12.3;
     let W = 0, H = 0, off = 0, hover = false;
     ['pointerenter', 'focus'].forEach((e) => cam.addEventListener(e, () => { hover = true; }));
@@ -738,7 +778,7 @@ a { color: inherit; }
     const MAX_WAVES = 6, MAX_RENDER_DIM = 2400, TILE_PX = 52, EYE = 1.15, INTRO_SECONDS = 2.4, WAVE_SECONDS = 4;
     const hex = (h) => { const m = h.replace('#', ''); return [0, 2, 4].map((i) => parseInt(m.slice(i, i + 2), 16) / 255); };
     const S = {
-      color: hex(css('--paper')), metal: hex(css('--signal')), spectrum: [405, 565, 0],
+      color: hex(css('--paper')), metal: hex(css('--signal')), spectrum: document.documentElement.dataset.look === 'chrome' ? [420, 690, 0.55] : [405, 565, 0],
       tileSize: 1, gap: 0.08, roundness: 0.06, bevel: 0.35, rotation: 0, scatter: 0.3, tilt: 0.35,
       swirl: 1, ripple: 0.6, bands: 1.3, softness: 0.5, intensity: 1.1, saturation: 0.3,
       glitter: 0.1, sheen: 0.8, grain: 0.06, speed: 0.5, fade: 0.45, opacity: 1,
@@ -1100,6 +1140,12 @@ void main() { outColor = shade(gl_FragCoord.xy); }`;
     });
     document.documentElement.addEventListener('pointerleave', () => { state.pointer.inside = false; });
     document.addEventListener('visibilitychange', () => { last = 0; wake(); });
+    document.addEventListener('lookchange', () => {
+      S.color = hex(css('--paper'));
+      S.metal = hex(css('--signal'));
+      S.spectrum = document.documentElement.dataset.look === 'chrome' ? [420, 690, 0.55] : [405, 565, 0];
+      render();
+    });
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; cancelAnimationFrame(raf); raf = 0; });
     canvas.addEventListener('webglcontextrestored', () => { if (init()) { resize(); wake(); } });
 
@@ -1126,6 +1172,18 @@ void main() { outColor = shade(gl_FragCoord.xy); }`;
       }
     }).observe(container);
   }
+
+  /* ---------- look switch: blue (default) or chrome, remembered per visitor ---------- */
+  const lookBtn = document.getElementById('look');
+  const setLook = (look) => {
+    const root = document.documentElement;
+    if (look === 'chrome') root.dataset.look = 'chrome'; else delete root.dataset.look;
+    lookBtn.setAttribute('aria-pressed', String(look === 'chrome'));
+    try { localStorage.setItem('look', look); } catch (e) {}
+    document.dispatchEvent(new CustomEvent('lookchange'));
+  };
+  lookBtn.setAttribute('aria-pressed', String(document.documentElement.dataset.look === 'chrome'));
+  lookBtn.addEventListener('click', () => setLook(document.documentElement.dataset.look === 'chrome' ? 'blue' : 'chrome'));
 
   /* ---------- run ---------- */
   makeHoloMosaic(document.querySelector('.holo'));

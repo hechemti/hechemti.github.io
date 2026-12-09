@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the work carousel's cards: work.json plus web copies in assets/.
+"""Build the work wall's frames: work.json plus web copies in assets/.
 
 Two sources, videos first:
   1. work/videos.txt lists videos in /Users/hmt/work/Videos (file | title | subtitle). Each gets a cover
